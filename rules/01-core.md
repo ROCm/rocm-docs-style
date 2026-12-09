@@ -534,22 +534,51 @@ CUDA 12.0 is required.
 
 ### Rule: CORE-023
 **Severity:** warning
-**Scope:** All documentation — description-list entry formatting
-**Rule:** When a description list is presented as a run of "**Term:** Description" entries (for example, in a bulleted list), each entry's formatting must follow one convention: the term is bold, the colon falls inside the bold markers immediately after the term (`**Term:**`, not `**Term**:` or `**Term** :`), with no space between the term and the colon, and exactly one space between the closing `**` and the description. Do not bold a term that is already a hyperlink. Capitalize the first word of each description. Write each description as a sentence ending in a period, except for very short entries (for example, `Architecture: x86_64`), which omit the period when that choice is consistent across the whole list.
-**Wrong:**
+**Scope:** All documentation — description-list entry formatting and phrasing
+**Rule:** When a description list is presented as a run of "**Term:** Description" entries (for example, in a bulleted list), each entry must follow two independent conventions:
+
+1. **Formatting (mechanical):** The term is bold, the colon falls inside the bold markers immediately after the term (`**Term:**`, not `**Term**:` or `**Term** :`), with no space between the term and the colon, and exactly one space between the closing `**` and the description.
+2. **Content (judgment):** The description starts with a capitalized word and is reasonably consistent in tense and length with the other entries in the same list. Write it as a sentence and end with a period, except for very short entries (for example, `Architecture: x86_64`), which omit the period when that choice is consistent across the whole list. Do not bold the term when it is already a hyperlink.
+
+**Wrong (formatting):**
 ```md
 - **Optimization**: Enables aggressive compiler optimizations.
 - **Debug :**Includes debug symbols for troubleshooting.
 - **Verbose:**  Prints extra diagnostic output.
 ```
-**Right:**
+**Right (formatting):**
 ```md
 - **Optimization:** Enables aggressive compiler optimizations.
 - **Debug:** Includes debug symbols for troubleshooting.
 - **Verbose:** Prints extra diagnostic output.
 ```
 (The same convention applies in rST: rST inline strong emphasis also uses `**text**`, so the wrong/right forms above are unchanged.)
-**Note:** CORE-019 (a general colon-capitalization rule) has been removed — it enforced guidance the current ROCm style guide no longer states, and directly contradicted the guide's "Description lists" section, which requires capitalizing the first word of each description. Implemented in Vale as `vale/styles/ROCm/CORE-023.yml`, an `existence` rule matching the malformed bold-term/colon patterns. Vale does not check the hyperlink exception, the capital, or the short-entry period exception.
+
+**Wrong (content):**
+```md
+- **Optimization:** enables aggressive compiler optimizations
+- **Debug:** Debug symbols are included so that you can troubleshoot the build.
+- **Verbose:** extra output
+```
+**Right (content):**
+```md
+- **Optimization:** Enables aggressive compiler optimizations.
+- **Debug:** Enables debug symbols for troubleshooting.
+- **Verbose:** Enables extra diagnostic output.
+```
+**Note:** CORE-019 (a general colon-capitalization rule) has been removed — it enforced guidance the current ROCm style guide no longer states, and directly contradicted the guide's "Description lists" section, which requires capitalizing the first word of each description. CORE-023's own content sub-check (rule 2 above) is the sole owner of description-list capitalization; it is not additive to any colon rule.
+
+**Note:** Vale checks the formatting part (`vale/styles/ROCm/CORE-023.yml`). The content part needs each entry to be read as prose and compared with the other entries in the list, so it is left to review.
+
+```routing
+tier: hybrid
+applies_when: [description_list, vale:CORE-023]
+strategy: structural
+section_scope: true
+owner_for_detection: false
+note: Vale owns detection of the mechanical bold-term/colon spacing malformation (CORE-023.yml); LLM owns the judgment checks -- first-word capitalization, sentence-like phrasing, the period (omit it on a very short entry when the whole list does), the already-linked-term exception, and consistent tense/length across the list.
+```
+
 **Source:** ROCm custom
 
 ---
